@@ -17,12 +17,12 @@ export default function Header() {
         className="h-auto w-[100px] md:w-[clamp(100px,7.9vw,150px)]"
       />
 
-      <div className="flex items-center gap-2 md:gap-3">
+      <div className="flex items-center gap-2 md:gap-[clamp(8px,0.9vw,16px)]">
         <SocialButton href={site.discordUrl} label="Discord">
-          <FaDiscord className="h-5 w-5 md:h-6 md:w-6" />
+          <FaDiscord className="h-[1em] w-[1em]" />
         </SocialButton>
         <SocialButton href={site.xUrl} label="X">
-          <RiTwitterXLine className="h-4 w-4 md:h-5 md:w-5" />
+          <RiTwitterXLine className="h-[0.8em] w-[0.8em]" />
         </SocialButton>
       </div>
     </header>
