@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Neue Montreal: files live in /public/fonts/NeueMontreal */
+@font-face {
+  font-family: "Neue Montreal";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/NeueMontreal/NeueMontreal-Regular.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Neue Montreal";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/NeueMontreal/NeueMontreal-Medium.otf") format("opentype");
+}
+
+html,
+body {
+  background: #101010;
+  color: #ffffff;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fades the light-rays background into the page color */
+.fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+}
