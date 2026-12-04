@@ -58,7 +58,7 @@ export default function LeaderboardPage() {
               <GoldButton
                 href="/play"
                 variant="white"
-                className="md:!h-[calc(var(--u)*38.5)] md:!w-[calc(var(--u)*147)] md:!px-0 md:!text-[length:calc(var(--u)*14)]"
+                className="!h-10 !px-3 !text-[12px] leading-none md:[--u:calc(100vw/1302)] md:!h-[calc(var(--u)*39)] md:!w-[calc(var(--u)*173)] md:!gap-[calc(var(--u)*7)] md:!px-0 md:!text-[length:calc(var(--u)*12.5)] [&>span]:shrink-0 md:[&>span]:!h-[calc(var(--u)*16)] md:[&>span]:!w-[calc(var(--u)*16)] md:[&>span>svg]:!h-[calc(var(--u)*10)] md:[&>span>svg]:!w-[calc(var(--u)*10)]"
               >
                 Play PerpRun
               </GoldButton>

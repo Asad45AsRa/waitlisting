@@ -1,12 +1,15 @@
 import { getPlayer } from "@/lib/session";
 import { getLeaderboard, rankOf, Row } from "@/lib/leaderboard";
 import { json } from "@/lib/http";
+import { ensureDailyReset } from "@/lib/giveaway";
+import { nextResetAt, RESET_TZ } from "@/lib/schedule";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Public. Logged-in players also get their own row ("me"). */
 export async function GET() {
+  await ensureDailyReset(); // new day (USA time) -> winners are announced + reset before we read the board
   const [{ rows, totalPlayers }, p] = await Promise.all([getLeaderboard(), getPlayer()]);
 
   let me: Row | null = null;
@@ -22,5 +25,12 @@ export async function GET() {
         points: p.points,
       };
   }
-  return json({ updatedAt: new Date().toISOString(), totalPlayers, rows, me });
+  return json({
+    updatedAt: new Date().toISOString(),
+    serverNow: Date.now(),
+    nextResetAt: nextResetAt().toISOString(),
+    resetTz: RESET_TZ,
+    loggedIn: !!p?.username,
+    totalPlayers, rows, me,
+  });
 }

@@ -11,7 +11,7 @@ const vars = { ["--u" as string]: "calc(100vw / 1302)" } as React.CSSProperties;
 export default function Footer() {
   return (
     <footer style={vars} className="relative z-10 border-t border-[#1f1f1f] px-[7.5vw] pb-8 pt-14 md:px-[calc(var(--u)*48)]">
-      <div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-10 md:max-w-none md:flex-row">
+      <div className="relative mx-auto flex max-w-[1200px] flex-col justify-between gap-10 md:max-w-none md:flex-row">
         <div>
           <Image src={assets.topLogo} alt={site.name} width={0} height={0} sizes="150px" className="h-auto w-[130px]" />
           <p className="mt-6 max-w-[260px] text-[13px] leading-snug text-[#666]">
@@ -23,7 +23,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <nav className="text-[14px]">
+        <nav className="text-[14px] md:absolute md:left-[calc(var(--u)*396)] md:top-0">
           <p className="mb-4 text-[11px] text-[#555]">Insights</p>
           <ul className="space-y-3 text-muted/70 ">
             <li className="hover:text-white"><Link href="/leaderboard">Leaderboard</Link></li>

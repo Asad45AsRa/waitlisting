@@ -4,7 +4,8 @@
 // Figma match. Sizes use --u (1 Figma px). --u is set on the page (see leaderboard/page.tsx).
 //  - Top 100 players are listed (ranks 01..100, top 3 get a crown).
 //  - 10 rows are visible, the other 90 appear by scrolling inside the table.
-//  - "Your position" is ALWAYS shown at the bottom with the logged-in player's real rank.
+//  - "Your position" is ALWAYS shown at the bottom: logged-in players see their real rank,
+//    signed-out visitors see a message telling them how to get on the board (Figma).
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -29,6 +30,10 @@ type Data = { updatedAt: string; totalPlayers?: number; rows: Row[]; me: Row | n
 const TOP = 100; // players listed
 const VISIBLE_ROWS = 10; // rows visible before scrolling
 const ROW_H = 42.6; // Figma row height
+
+// highlight used by the "Your position" area
+const YOU_BORDER = "2px solid #99804a";
+const YOU_BG = "linear-gradient(90deg, rgba(153,128,74,0.16), rgba(153,128,74,0.03))";
 
 const U = (n: number) => `calc(var(--u) * ${n})`;
 const fmt = (n: number) => n.toLocaleString("en-US");
@@ -74,8 +79,8 @@ function TableRow({ r, you, compact }: { r: Row; you?: boolean; compact?: boolea
         fontSize: U(13),
         paddingLeft: compact ? (you ? 10 : 12) : U(you ? 16 : 18),
         paddingRight: compact ? 12 : U(19),
-        borderLeft: you ? "2px solid #99804a" : undefined,
-        background: you ? "linear-gradient(90deg, rgba(153,128,74,0.16), rgba(153,128,74,0.03))" : undefined,
+        borderLeft: you ? YOU_BORDER : undefined,
+        background: you ? YOU_BG : undefined,
         borderBottom: you ? undefined : "0.7px solid rgba(255,255,255,0.08)",
       }}
     >
@@ -95,6 +100,25 @@ function TableRow({ r, you, compact }: { r: Row; you?: boolean; compact?: boolea
       <span className="text-white">{r.attempts}</span>
       <span className="text-right text-white">{fmt(r.points)}</span>
     </li>
+  );
+}
+
+/** Shown in place of the player's own row when nobody is signed in. */
+function JoinNotice({ compact }: { compact?: boolean }) {
+  return (
+    <p
+      className="flex items-center text-[#962925]"
+      style={{
+        minHeight: U(44),
+        fontSize: U(11),
+        lineHeight: 1.4,
+        padding: compact ? "10px 12px 10px 10px" : `${U(8)} ${U(19)} ${U(8)} ${U(16)}`,
+        borderLeft: YOU_BORDER,
+        background: YOU_BG,
+      }}
+    >
+      To appear on the leaderboard, you&apos;ll need to join the waitlist, sign up, and play PerpRun.
+    </p>
   );
 }
 
@@ -249,16 +273,16 @@ export default function LeaderboardView() {
             </ol>
           </div>
 
-          {/* Your position: always visible, whatever the rank is */}
-          {data.me && (
-            <>
-              <p className="text-white/30" style={{ fontSize: U(12), padding: compact ? "12px 14px 11px" : `${U(12)} ${U(18)} ${U(11)}` }}>
-                Your position
-              </p>
-              <ol>
-                <TableRow r={data.me} you compact={compact} />
-              </ol>
-            </>
+          {/* Your position: always visible. Signed out (no "me") shows how to get on the board. */}
+          <p className="text-white/30" style={{ fontSize: U(12), padding: compact ? "12px 14px 11px" : `${U(12)} ${U(18)} ${U(11)}` }}>
+            Your position
+          </p>
+          {data.me ? (
+            <ol>
+              <TableRow r={data.me} you compact={compact} />
+            </ol>
+          ) : (
+            <JoinNotice compact={compact} />
           )}
         </div>
       </div>

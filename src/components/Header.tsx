@@ -40,9 +40,6 @@ export default function Header() {
             <FiArrowRight className="h-2.5 w-2.5 md:h-[calc(var(--u)*10)] md:w-[calc(var(--u)*10)]" />
           </span>
         </Link>
-        <SocialButton href={site.telegramUrl} label="Telegram">
-          <FaTelegramPlane className="h-[1em] w-[1em]" />
-        </SocialButton>
         <SocialButton href={site.discordUrl} label="Discord">
           <FaDiscord className="h-[1em] w-[1em]" />
         </SocialButton>

@@ -81,7 +81,7 @@ export default function Page() {
           </h1>
 
           {/* tagline: 14px / 21px line height, exactly 2 lines */}
-          <p className="absolute inset-x-0 text-center text-[#8a8a8a]" style={{ top: U(489.5), fontSize: U(16), lineHeight: U(21) }}>
+          <p className="absolute inset-x-0 text-center text-[#8a8a8a]" style={{ top: U(489.5), fontSize: U(15), lineHeight: U(21) }}>
             {TAGLINE.map((line) => (
               <span key={line} className="block whitespace-nowrap">
                 {line}

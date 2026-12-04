@@ -21,9 +21,9 @@ const G = (n: number) => `calc(var(--g) * ${n})`;
 const vars = { ["--g" as string]: "min(calc(100vw / 1302), 1.25px)" } as CSSProperties;
 
 /** Glow diameter on desktop (Figma units). Must stay below the card width (279) so it fades out INSIDE the card. */
-const GLOW_SIZE = 145;
+const GLOW_SIZE = 200;
 /** `closest-side` => the gradient reaches 0 opacity exactly at the circle's edge, so nothing is cut off or leaks. */
-const GLOW_ICON = "radial-gradient(closest-side, rgba(184,156,90,0.36) 0%, rgba(184,156,90,0.13) 55%, rgba(184,156,90,0) 100%)";
+const GLOW_ICON = "radial-gradient(closest-side, rgba(184,156,90,0.34) 0%, rgba(184,156,90,0.16) 45%, rgba(184,156,90,0.075) 64%, rgba(184,156,90,0.02) 82%, rgba(184,156,90,0) 100%)";
 const GLOW = "radial-gradient(closest-side, rgba(184,156,90,0.18) 0%, rgba(184,156,90,0) 100%)";
 
 export default function Giveaway() {
@@ -31,7 +31,7 @@ export default function Giveaway() {
     <section id="giveaway" className="relative z-10">
       {/* ================= DESKTOP (Figma) ================= */}
       <div className="max-lg:hidden" style={{ ...vars, paddingTop: G(83), paddingBottom: G(80) }}>
-        <p className="text-center text-[#b89c5a]" style={{ fontSize: G(15), lineHeight: G(20) }}>
+        <p className="text-center text-[#b89c5a]/70" style={{ fontSize: G(14), lineHeight: G(20) }}>
           $1M Account Giveaway
         </p>
         <h2
@@ -47,7 +47,7 @@ export default function Giveaway() {
           {steps.map((s, i) => (
             <li
               key={s.title}
-              className="relative flex-none border border-[#242424] bg-[#151515]"
+              className="relative flex-none border border-[#242424] bg-[#171717]"
               style={{ width: G(279), height: G(255) }}
             >
               {/*
@@ -60,7 +60,7 @@ export default function Giveaway() {
                 <span
                   className="absolute left-1/2"
                   style={{
-                    top: G(82 - GLOW_SIZE / 2),
+                    top: G(84 - GLOW_SIZE / 2),
                     width: G(GLOW_SIZE),
                     height: G(GLOW_SIZE),
                     transform: "translateX(-50%)",
@@ -86,7 +86,7 @@ export default function Giveaway() {
               </h3>
               <p
                 className="absolute left-1/2 text-center text-[#8a8a8a]"
-                style={{ top: G(197), width: G(240), fontSize: G(13.5), lineHeight: G(18), transform: "translateX(-50%)" }}
+                style={{ top: G(197), width: G(240), fontSize: G(12.5), lineHeight: G(18), transform: "translateX(-50%)" }}
               >
                 {s.lines.map((l) => (
                   <span key={l} className="block whitespace-nowrap">

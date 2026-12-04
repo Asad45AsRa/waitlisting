@@ -80,6 +80,7 @@ export type WinnerDoc = {
   points: number; // points at the moment of the announcement (before the reset)
   level: number;
   announcedAt: Date;
+  forDay?: string; // the (USA time zone) day these winners are for, YYYY-MM-DD
 };
 
 async function ensureIndexes(db: Db) {

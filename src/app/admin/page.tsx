@@ -3,20 +3,23 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Row = { rank: number; username: string; email: string; level: number; attempts: number; points: number; xFollowed: boolean };
-type Win = { round: number; rank: number; username: string; email: string; points: number; level: number; announcedAt: string };
+type Win = { round: number; rank: number; username: string; email: string; points: number; level: number; announcedAt: string; day: string };
 type Data = {
   totalAccounts: number; reserved: number; remaining: number; ended: boolean; nextRound: number; roundsDone: number;
   totalPlayers: number; playersWithPoints: number; preview: Row[]; top100: Row[]; winners: Win[];
+  nextResetAt: string; resetTz: string;
 };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const ord = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : "3rd");
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+/** "YYYY-MM-DD" (the winners' day in USA time) -> "Dec 4, 2026" */
+const dayOf = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
 /** Text for Discord (usernames only) or for you (with emails). */
 function roundText(w: Win[], withEmail: boolean, reserved?: number, total = 100) {
   const r = w[0];
-  const lines = [`PerpRun Daily Top 3 - Round ${r.round} (${day(r.announcedAt)})`, ""];
+  const lines = [`PerpRun Daily Top 3 - Round ${r.round} (${dayOf(r.day)})`, ""];
   w.forEach((x) => lines.push(`${ord(x.rank)}: ${x.username}${withEmail ? ` (${x.email})` : ""} - ${fmt(x.points)} pts, level ${x.level}`));
   lines.push("", "Each player wins a $10K Perpeye trading account.");
   if (reserved !== undefined) lines.push(`Accounts reserved: ${reserved}/${total}`);
@@ -160,6 +163,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         {/* announce */}
         <section className="mt-6 border border-white/10 bg-[#181818] p-5">
           <h2 className="text-lg">Announce daily top 3 (Round {d.nextRound})</h2>
+          <p className="mt-1 text-[13px] text-[#47b847]">
+            Automatic: the top 3 are announced and reset by themselves every day at 12:00 AM ({d.resetTz}). Next: {new Date(d.nextResetAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })} (your local time). The button below is only for an extra manual round.
+          </p>
           {d.ended ? (
             <p className="mt-2 text-[13px] text-[#47b847]">All 100 accounts are reserved. The giveaway has ended.</p>
           ) : (
@@ -202,11 +208,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
         {/* downloads */}
         <section className="mt-6 border border-white/10 bg-[#181818] p-5">
-          <h2 className="text-lg">Download .txt</h2>
+          <h2 className="text-lg">Download</h2>
           <div className="mt-3 flex flex-wrap gap-2">
             <a href="/api/admin/download?file=top100" className="border border-[#99804a]/50 bg-[#99804a]/15 px-4 py-2 text-[13px] hover:bg-[#99804a]/30">Top 100 players</a>
             <a href="/api/admin/download?file=players" className="border border-[#99804a]/50 bg-[#99804a]/15 px-4 py-2 text-[13px] hover:bg-[#99804a]/30">All players ({fmt(d.totalPlayers)})</a>
-            <a href="/api/admin/download?file=winners" className="border border-[#99804a]/50 bg-[#99804a]/15 px-4 py-2 text-[13px] hover:bg-[#99804a]/30">All winners ({d.winners.length})</a>
+            <a href="/api/admin/download?file=winners" className="border border-[#99804a]/50 bg-[#99804a]/15 px-4 py-2 text-[13px] hover:bg-[#99804a]/30">All winners, every day ({d.winners.length}) .txt</a>
+            <a href="/api/admin/download?file=winners-csv" className="border border-[#99804a]/50 bg-[#99804a]/15 px-4 py-2 text-[13px] hover:bg-[#99804a]/30">All winners .csv (Excel)</a>
           </div>
         </section>
 
@@ -219,7 +226,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
             return (
               <div key={r} className="mt-4 border-t border-white/10 pt-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[14px]">Round {r} <span className="text-white/40">· {day(w[0].announcedAt)}</span></p>
+                  <p className="text-[14px]">Round {r} <span className="text-white/40">· {dayOf(w[0].day)}</span></p>
                   <div className="flex gap-2">
                     <CopyBtn text={roundText(w, false)} label="Copy for Discord" />
                     <CopyBtn text={roundText(w, true)} label="Copy with emails" />

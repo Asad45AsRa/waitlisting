@@ -3,10 +3,12 @@ import { getPlayer } from "@/lib/session";
 import { rateLimit } from "@/lib/rateLimit";
 import { RULES } from "@/lib/gameRules";
 import { bad, json } from "@/lib/http";
+import { ensureDailyReset } from "@/lib/giveaway";
 
 export const runtime = "nodejs";
 
 export async function POST() {
+  await ensureDailyReset();
   const p = await getPlayer();
   if (!p) return bad("Not signed in.", 401);
   if (!p.username) return bad("Finish setup first (create a username).", 403);
