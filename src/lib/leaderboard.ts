@@ -1,6 +1,6 @@
 import { getDb, PlayerDoc } from "./mongodb";
 
-const LIMIT = 500; // how many players the board returns (everyone with a name, best score first)
+const LIMIT = 100; // how many players the board returns (everyone with a name, best score first)
 
 export type Row = { rank: number; username: string; avatar: number; level: number; attempts: number; points: number };
 
@@ -17,7 +17,7 @@ export async function getLeaderboard(): Promise<{ rows: Row[]; totalPlayers: num
       .limit(LIMIT)
       .project({ username: 1, avatar: 1, level: 1, attempts: 1, points: 1 })
       .toArray(),
-    players.countDocuments(named),
+    players.countDocuments({ username: { $type: "string" } }),
   ]);
   const rows: Row[] = docs.map((p, i) => ({
     rank: i + 1,

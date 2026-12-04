@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  ApiError,
   emailExists,
   getMe,
   isValidEmail,
@@ -45,17 +46,29 @@ export function AuthFlow({ mode }: { mode: Mode }) {
 
   useEffect(() => {
     // Email already entered on the landing page and it is new -> continue with name.
+    // In that case do NOT auto-redirect to the leaderboard, even if an old 24h session cookie exists:
+    // the player is creating a new account, and signup replaces the old session.
     const pending = takePendingEmail();
     if (pending && isValidEmail(pending)) {
       setEmail(pending);
       setStep("name");
+      return;
     }
-    // Already signed in (valid 24h session) -> no need to see this screen.
+    // Opened directly and already signed in (valid 24h session) -> no need to see this screen.
     getMe().then((me) => me && goNext());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fail = (e: unknown) => setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+
+  /** Send the player back to the right step when the server says something changed since they typed it. */
+  function recover(err: unknown) {
+    const code = err instanceof ApiError ? err.code : undefined;
+    if (code === "EMAIL_EXISTS") setStep("email"); // someone (or another tab) already registered it -> press Continue to log in
+    else if (code === "NAME_TAKEN" || code === "INVALID_NAME") setStep("name"); // pick another name
+    else if (code === "INVALID_EMAIL") setStep("email");
+    fail(err);
+  }
 
   async function onEmailSubmit(e: FormEvent) {
     e.preventDefault();
@@ -66,10 +79,17 @@ export function AuthFlow({ mode }: { mode: Mode }) {
     setBusy(true);
     try {
       if (await emailExists(email)) {
-        await logIn(email); // existing user -> login
-        goNext();
+        try {
+          await logIn(email); // registered email -> login
+          goNext();
+        } catch (err) {
+          // Account disappeared between the check and the login -> treat as a new email (signup).
+          if (err instanceof ApiError && err.code === "NOT_FOUND") setStep("name");
+          else throw err;
+        }
       } else {
-        setStep("name"); // first time -> signup
+        // Not registered. Nothing is saved yet: the account is only created after name + avatar (signup).
+        setStep("name");
       }
     } catch (err) {
       fail(err);
@@ -94,7 +114,7 @@ export function AuthFlow({ mode }: { mode: Mode }) {
       await signUp(email, username, avatar);
       goNext();
     } catch (err) {
-      fail(err);
+      recover(err);
     } finally {
       setBusy(false);
     }

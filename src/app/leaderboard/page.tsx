@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FiArrowLeft } from "react-icons/fi";
 import LeaderboardView from "@/components/LeaderboardView";
 import GoldButton from "@/components/GoldButton";
-import Announcement from "@/components/sections/Announcement";
+import Announcement2 from "@/components/sections/Announcement2";
 import Footer from "@/components/Footer";
 import { assets, site } from "@/config/site";
 
@@ -25,7 +25,7 @@ export default function LeaderboardPage() {
       </div>
 
       {/* logo only */}
-      <header className="absolute left-0 top-0 z-10 px-4 pt-6 md:px-0 md:pl-[calc(var(--u)*66)] md:pt-[calc(var(--u)*9)]">
+      <header className="absolute left-0 top-0 z-10 px-4 pt-6 md:px-0 md:pl-[calc(var(--u)*75)] md:pt-[calc(var(--u)*25)]">
         <Link href="/" className="inline-block">
           <Image src={assets.topLogo} alt={site.name} width={0} height={0} sizes="150px" priority className="h-auto w-[100px] md:w-[calc(var(--u)*104)]" />
         </Link>
@@ -37,7 +37,7 @@ export default function LeaderboardPage() {
       >
         {/* title row: back (left) | title | Play PerpRun (right)  — Figma: 112 -> 208 */}
         <div className="relative mb-8 flex flex-col items-center gap-4 text-center md:mb-0 md:block md:gap-0 md:text-left">
-          <div className="md:h-[calc(var(--u)*96)]">
+          <div className="flex w-full flex-col items-center gap-4 md:block md:h-[calc(var(--u)*96)]">
             <Link
               href="/"
               aria-label="Back"
@@ -47,7 +47,7 @@ export default function LeaderboardPage() {
               <FiArrowLeft size={18} />
             </Link>
 
-            <div className="md:absolute md:inset-x-0 md:top-[calc(var(--u)*-7)] md:text-center">
+            <div className="pointer-events-none px-2 md:absolute md:inset-x-0 md:top-[calc(var(--u)*-7)] md:text-center">
               <h1 className="font-normal tracking-[-0.02em] text-white text-[2rem] leading-none md:text-[length:calc(var(--u)*40.7)] md:leading-[calc(var(--u)*46)]">Top Players</h1>
               <p className="mt-3 text-[13px] text-[#8a8a8a] md:mt-[calc(var(--u)*7)] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*20)]">
                 Check your rank. The top 100 players each win a $10K Perpeye trading account.
@@ -68,7 +68,7 @@ export default function LeaderboardPage() {
 
         <LeaderboardView />
         <div className="mt-14">
-          <Announcement />
+          <Announcement2 />
         </div>
       </section>
 

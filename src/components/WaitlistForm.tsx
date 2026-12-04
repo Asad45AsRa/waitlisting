@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
 import GoldButton from "./GoldButton";
-import { emailExists, getMe, isValidEmail, logIn, setPendingEmail } from "@/lib/authClient";
+import { ApiError, emailExists, isValidEmail, logIn, setPendingEmail } from "@/lib/authClient";
 
 /** Figma units: 1 unit = 1px on the 1302 x 708 design. --u comes from the desktop hero (page.tsx). */
 const U = (n: number) => `calc(var(--u, 1px) * ${n})`;
@@ -12,7 +12,7 @@ const U = (n: number) => `calc(var(--u, 1px) * ${n})`;
 /**
  * Landing page "Join the waitlist".
  * Nothing runs when the page opens: auth is only touched when the button is clicked.
- *  - no email typed               -> logged in already ? leaderboard : /auth/signup (email -> name -> avatar)
+ *  - no email typed               -> error "Enter your email" (stays on the page)
  *  - email already has an account -> logged in (24h) -> leaderboard
  *  - new email (first time)       -> /auth/signup (name -> avatar) -> leaderboard
  *
@@ -29,18 +29,26 @@ export default function WaitlistForm({ hero = false }: { hero?: boolean }) {
     e.preventDefault();
     if (busy) return;
     setError("");
-    if (!email.trim()) {
-      setBusy(true);
-      const me = await getMe();
-      return router.push(me ? "/leaderboard" : "/auth/signup");
-    }
+    // Empty box: never jump to the leaderboard (a leftover 24h session would skip the form). Ask for the email.
+    if (!email.trim()) return setError("Enter your email");
     if (!isValidEmail(email)) return setError("Enter a valid email");
     setBusy(true);
     try {
       if (await emailExists(email)) {
-        await logIn(email);
-        router.push("/leaderboard");
+        try {
+          await logIn(email);
+          router.push("/leaderboard");
+        } catch (err) {
+          // Account vanished between check and login -> continue as a new signup.
+          if (err instanceof ApiError && err.code === "NOT_FOUND") {
+            setPendingEmail(email);
+            router.push("/auth/signup");
+          } else {
+            throw err;
+          }
+        }
       } else {
+        // New email: nothing is stored until the player finishes name + avatar on the signup screen.
         setPendingEmail(email);
         router.push("/auth/signup");
       }

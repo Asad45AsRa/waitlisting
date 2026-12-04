@@ -7,6 +7,7 @@ export const site = {
   headline: "Trade On Perpetual Markets, 24/7",
   tagline:
     "Join the waitlist for early access to Perpeye, get launch updates, and be among the first to trade perpetuals on the platform.",
+  telegramUrl: "https://t.me/+f9ycSCJyVLExNTNk",
   discordUrl: "https://discord.gg/Y4Z2rZERV",
   xUrl: "https://x.com/Perpeye_xyz",
   xHandle: "@Perpeye_xyz",

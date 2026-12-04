@@ -1,16 +1,28 @@
 import { getDb } from "@/lib/mongodb";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
-import { bad, isEmail, json } from "@/lib/http";
+import { bad, hasUsername, isEmail, json, normalizeEmail } from "@/lib/http";
 
 export const runtime = "nodejs";
 
-/** POST { email } -> { exists: boolean }.  Landing page uses it: new email -> signup, known email -> login. */
+/**
+ * POST { email } -> { exists: boolean }
+ * Read-only: it NEVER writes anything. The landing page / auth screen uses it to decide
+ * "known email -> login" or "new email -> signup".
+ */
 export async function POST(req: Request) {
-  if (!(await rateLimit(`check:${clientIp(req)}`, 30, 600))) return bad("Too many tries. Wait a few minutes.", 429);
-  const body = await req.json().catch(() => null);
-  if (!isEmail(body?.email)) return bad("Enter a valid email");
-  const email = body.email.trim().toLowerCase();
-  const found = await (await getDb()).collection("players").findOne({ email }, { projection: { username: 1 } });
-  // Only a finished account (has a username) counts as existing. Half-made ones go through signup again.
-  return json({ exists: !!found && typeof found.username === "string" && found.username.length > 0 });
+  try {
+    if (!(await rateLimit(`check:${clientIp(req)}`, 60, 600))) return bad("Too many tries. Wait a few minutes.", 429, "RATE_LIMIT");
+    const body = await req.json().catch(() => null);
+    const email = normalizeEmail(body?.email);
+    if (!isEmail(email)) return bad("Enter a valid email", 400, "INVALID_EMAIL");
+
+    const found = await (await getDb())
+      .collection("players")
+      .findOne({ email }, { projection: { username: 1 } });
+    // Only a finished account (has a username) counts as existing. Half-made ones are treated as "new".
+    return json({ exists: hasUsername(found) });
+  } catch (e) {
+    console.error("[auth/check]", e);
+    return bad("Server is busy. Please try again in a moment.", 503, "SERVER");
+  }
 }

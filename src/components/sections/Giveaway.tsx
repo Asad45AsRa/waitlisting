@@ -20,14 +20,18 @@ const steps = [
 const G = (n: number) => `calc(var(--g) * ${n})`;
 const vars = { ["--g" as string]: "min(calc(100vw / 1302), 1.25px)" } as CSSProperties;
 
-const GLOW = "radial-gradient(circle, rgba(184,156,90,0.16) 0%, rgba(184,156,90,0) 68%)";
+/** Glow diameter on desktop (Figma units). Must stay below the card width (279) so it fades out INSIDE the card. */
+const GLOW_SIZE = 145;
+/** `closest-side` => the gradient reaches 0 opacity exactly at the circle's edge, so nothing is cut off or leaks. */
+const GLOW_ICON = "radial-gradient(closest-side, rgba(184,156,90,0.36) 0%, rgba(184,156,90,0.13) 55%, rgba(184,156,90,0) 100%)";
+const GLOW = "radial-gradient(closest-side, rgba(184,156,90,0.18) 0%, rgba(184,156,90,0) 100%)";
 
 export default function Giveaway() {
   return (
     <section id="giveaway" className="relative z-10">
       {/* ================= DESKTOP (Figma) ================= */}
       <div className="max-lg:hidden" style={{ ...vars, paddingTop: G(83), paddingBottom: G(80) }}>
-        <p className="text-center text-[#b89c5a]" style={{ fontSize: G(14), lineHeight: G(20) }}>
+        <p className="text-center text-[#b89c5a]" style={{ fontSize: G(15), lineHeight: G(20) }}>
           $1M Account Giveaway
         </p>
         <h2
@@ -46,20 +50,33 @@ export default function Giveaway() {
               className="relative flex-none border border-[#242424] bg-[#151515]"
               style={{ width: G(279), height: G(255) }}
             >
-              {/* soft gold glow behind the icon */}
-              <span
-                aria-hidden
-                className="absolute left-1/2"
-                style={{ top: G(82 - 110), width: G(220), height: G(220), transform: "translateX(-50%)", background: GLOW }}
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={s.img}
-                alt=""
-                draggable={false}
-                className="absolute left-1/2 select-none object-contain"
-                style={{ top: G(82 - s.size / 2), width: G(s.size), height: G(s.size), transform: "translateX(-50%)" }}
-              />
+              {/*
+                CLIP LAYER: glow + icon live inside this box with overflow-hidden,
+                so nothing can ever spill outside the card border.
+                (The arrow is outside this layer on purpose, it sits in the gap between cards.)
+              */}
+              <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+                {/* soft gold glow, centered on the icon, fades to 0 before the card edges */}
+                <span
+                  className="absolute left-1/2"
+                  style={{
+                    top: G(82 - GLOW_SIZE / 2),
+                    width: G(GLOW_SIZE),
+                    height: G(GLOW_SIZE),
+                    transform: "translateX(-50%)",
+                    background: GLOW_ICON,
+                  }}
+                />
+
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={s.img}
+                  alt=""
+                  draggable={false}
+                  className="absolute left-1/2 select-none object-contain"
+                  style={{ top: G(82 - s.size / 2), width: G(s.size), height: G(s.size), transform: "translateX(-50%)" }}
+                />
+              </div>
 
               <h3
                 className="absolute inset-x-0 text-center font-normal tracking-[-0.01em] text-white"
@@ -69,7 +86,7 @@ export default function Giveaway() {
               </h3>
               <p
                 className="absolute left-1/2 text-center text-[#8a8a8a]"
-                style={{ top: G(197), width: G(240), fontSize: G(12.5), lineHeight: G(18), transform: "translateX(-50%)" }}
+                style={{ top: G(197), width: G(240), fontSize: G(13.5), lineHeight: G(18), transform: "translateX(-50%)" }}
               >
                 {s.lines.map((l) => (
                   <span key={l} className="block whitespace-nowrap">
@@ -108,7 +125,7 @@ export default function Giveaway() {
             <li key={s.title} className="relative overflow-hidden border border-[#242424] bg-[#151515] px-6 pb-8 pt-7">
               <span
                 aria-hidden
-                className="absolute left-1/2 top-[-10px] h-[220px] w-[220px] -translate-x-1/2"
+                className="absolute left-1/2 top-[10px] h-[155px] w-[155px] -translate-x-1/2"
                 style={{ background: GLOW }}
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}

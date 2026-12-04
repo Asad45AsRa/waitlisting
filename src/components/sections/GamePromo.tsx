@@ -9,7 +9,7 @@ import Announcement from "./Announcement";
  * DESKTOP : (md and up) Figma sizes, all in vw so it scales like the Figma frame (1231px wide):
  *   - image   : 98.5vw wide, starts 0.97vw left of the screen edge
  *   - gap     : 4.2vw between image and button
- *   - button  : 11.94vw x 3.17vw
+ *   - button  : 11.94vw x 3.17vw, but never bigger than the Figma size (147 x 39, text 14px)
  */
 export default function GamePromo() {
   return (
@@ -26,7 +26,7 @@ export default function GamePromo() {
         <GoldButton
           href="/play"
           variant="white"
-          className="md:!h-[3.17vw] md:!w-[11.94vw] md:!px-0 md:!text-[1.19vw]"
+          className="md:!h-[min(3.17vw,39px)] md:!w-[min(11.94vw,147px)] md:!px-0 md:!text-[min(1.19vw,14px)]"
         >
           Play PerpRun
         </GoldButton>

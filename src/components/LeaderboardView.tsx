@@ -10,6 +10,19 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { assets, site } from "@/config/site";
 
+/** Phones and small tablets (below Tailwind md = 768px) get a compact layout. Desktop layout is untouched. */
+function useIsCompact() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767px)");
+    const update = () => setCompact(m.matches);
+    update();
+    m.addEventListener("change", update);
+    return () => m.removeEventListener("change", update);
+  }, []);
+  return compact;
+}
+
 type Row = { rank: number; username: string; avatar: number; level: number; attempts: number; points: number };
 type Data = { updatedAt: string; totalPlayers?: number; rows: Row[]; me: Row | null };
 
@@ -23,6 +36,8 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
 // rank | player | level | attempt | points   (Figma column positions)
 const COLS = "192fr 295fr 221fr 134fr 140fr";
+// compact (phone / small tab): fixed small columns, the player column takes the rest, no sideways scroll
+const COLS_COMPACT = "32px minmax(0,1fr) 36px 54px 50px";
 
 function Avatar({ index, size = 22 }: { index: number; size?: number }) {
   return (
@@ -32,24 +47,16 @@ function Avatar({ index, size = 22 }: { index: number; size?: number }) {
   );
 }
 
-const CROWN = ["#d9ab4b", "#8d8d8d", "#8a5a3a"]; // gold, silver, bronze
+const CROWN_IMG = ["/images/first.png", "/images/second.png", "/images/third.png"]; // gold, silver, bronze
 function Crown({ place }: { place: number }) {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden style={{ width: U(14), height: U(14) }}>
-      <path
-        fillRule="evenodd"
-        fill={CROWN[place - 1]}
-        d="M1 4.2l3.6 3.1L8 2.5l3.4 4.8L15 4.2l-1.2 8.3H2.2L1 4.2zM8 8.2a1.4 1.4 0 100 2.8 1.4 1.4 0 000-2.8z"
-      />
-    </svg>
-  );
+  return <img src={CROWN_IMG[place - 1]} alt="" draggable={false} className="block shrink-0 object-contain" style={{ width: U(15), height: U(15) }} />;
 }
 
 function LiveChip() {
   return (
     <span
       className="inline-flex items-center border-l border-[#47a847] bg-[#47a847]/[0.12] text-[#47a847]"
-      style={{ height: U(21), gap: U(5), paddingInline: U(10), fontSize: U(12) }}
+      style={{ height: U(21), gap: U(5), paddingInline: U(10), fontSize: U(13) }}
     >
       <span aria-hidden className="rounded-full bg-[#47a847]" style={{ width: U(4), height: U(4) }} />
       Live
@@ -57,16 +64,16 @@ function LiveChip() {
   );
 }
 
-function TableRow({ r, you }: { r: Row; you?: boolean }) {
+function TableRow({ r, you, compact }: { r: Row; you?: boolean; compact?: boolean }) {
   return (
     <li
       className="grid items-center"
       style={{
-        gridTemplateColumns: COLS,
+        gridTemplateColumns: compact ? COLS_COMPACT : COLS,
         height: U(you ? 44 : ROW_H),
         fontSize: U(13),
-        paddingLeft: U(you ? 16 : 18),
-        paddingRight: U(19),
+        paddingLeft: compact ? (you ? 10 : 12) : U(you ? 16 : 18),
+        paddingRight: compact ? 12 : U(19),
         borderLeft: you ? "2px solid #99804a" : undefined,
         background: you ? "linear-gradient(90deg, rgba(153,128,74,0.16), rgba(153,128,74,0.03))" : undefined,
         borderBottom: you ? undefined : "0.7px solid rgba(255,255,255,0.08)",
@@ -76,11 +83,11 @@ function TableRow({ r, you }: { r: Row; you?: boolean }) {
         {pad2(r.rank)}
       </span>
       <span className="flex min-w-0 items-center text-white">
-        <span className="flex shrink-0 items-center" style={{ width: U(28) }}>
+        <span className="flex shrink-0 items-center" style={{ width: U(compact ? 20 : 28) }}>
           {!you && r.rank <= 3 && <Crown place={r.rank} />}
         </span>
         <Avatar index={r.avatar} />
-        <span className="truncate" style={{ marginLeft: U(8) }}>
+        <span className="truncate" style={{ marginLeft: U(compact ? 6 : 8) }}>
           {r.username}
         </span>
       </span>
@@ -94,6 +101,7 @@ function TableRow({ r, you }: { r: Row; you?: boolean }) {
 export default function LeaderboardView() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState(false);
+  const compact = useIsCompact();
 
   useEffect(() => {
     fetch("/api/leaderboard", { credentials: "include", cache: "no-store" })
@@ -113,7 +121,10 @@ export default function LeaderboardView() {
   const POS: Record<number, { x: number; y: number }> = { 1: { x: 0, y: 46 }, 2: { x: -180, y: 85 }, 3: { x: 181, y: 85 } };
 
   return (
-    <section className="relative flex flex-col overflow-hidden border-[0.7px] border-white/[0.13] bg-[#131313]">
+    <section
+      className="relative flex flex-col overflow-hidden border-[0.7px] border-white/[0.13] bg-[#131313]"
+      style={compact ? ({ ["--u" as string]: "1px" } as React.CSSProperties) : undefined}
+    >
       {/* top glow */}
       <div aria-hidden className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: U(-70), height: U(190), width: U(900) }}>
         <div className="absolute inset-[-121.45%_-40.02%]">
@@ -122,8 +133,8 @@ export default function LeaderboardView() {
       </div>
 
       {/* header + podium (Figma: 237 tall) */}
-      <div className="relative shrink-0" style={{ height: U(237) }}>
-        <div className="flex items-start justify-between" style={{ padding: `${U(17)} ${U(18)} 0` }}>
+      <div className="relative shrink-0" style={compact ? undefined : { height: U(237) }}>
+        <div className="flex items-start justify-between" style={{ padding: compact ? "16px 14px 0" : `${U(17)} ${U(18)} 0` }}>
           <div>
             <h2 className="flex items-baseline font-normal text-white" style={{ fontSize: U(14), gap: U(5) }}>
               Leaderboard
@@ -150,36 +161,64 @@ export default function LeaderboardView() {
           <LiveChip />
         </div>
 
-        <Image
-          src={assets.podium}
-          alt=""
-          width={566}
-          height={153}
-          priority
-          className="absolute left-1/2 -translate-x-1/2 object-fill"
-          style={{ bottom: U(17), width: U(566), height: U(153), maxWidth: "none" }}
-        />
-
-        {podium.map((p) => (
-          <div
-            key={p.rank}
-            className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
-            style={{ top: U(POS[p.rank].y), marginLeft: U(POS[p.rank].x) }}
-          >
-            <p className="flex items-center whitespace-nowrap text-white" style={{ gap: U(6), fontSize: U(13) }}>
-              <Avatar index={p.avatar} />
-              <span>
-                <span className="sr-only">#{p.rank} </span>
-                {p.username}
-              </span>
-            </p>
+        {compact ? (
+          /* compact podium: image keeps its ratio and shrinks with the screen; names follow it in % */
+          <div className="relative mx-auto" style={{ width: "min(566px, calc(100% - 20px))", marginTop: 34, marginBottom: 14 }}>
+            <Image src={assets.podium} alt="" width={566} height={153} priority className="block h-auto w-full" />
+            {podium.map((p) => (
+              <div
+                key={p.rank}
+                className="absolute -translate-x-1/2 -translate-y-1/2"
+                style={{
+                  left: `${50 + (POS[p.rank].x / 566) * 100}%`,
+                  top: p.rank === 1 ? -21 : `${(18 / 153) * 100}%`,
+                  maxWidth: p.rank === 1 ? "60%" : "34%",
+                }}
+              >
+                <p className="flex items-center text-white" style={{ gap: 5, fontSize: 12 }}>
+                  <Avatar index={p.avatar} size={20} />
+                  <span className="min-w-0 truncate">
+                    <span className="sr-only">#{p.rank} </span>
+                    {p.username}
+                  </span>
+                </p>
+              </div>
+            ))}
           </div>
-        ))}
+        ) : (
+          <>
+        <Image
+            src={assets.podium}
+            alt=""
+            width={566}
+            height={153}
+            priority
+            className="absolute left-1/2 -translate-x-1/2 object-fill"
+            style={{ bottom: U(17), width: U(566), height: U(153), maxWidth: "none" }}
+          />
+
+          {podium.map((p) => (
+            <div
+              key={p.rank}
+              className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+              style={{ top: U(POS[p.rank].y), marginLeft: U(POS[p.rank].x) }}
+            >
+              <p className="flex items-center whitespace-nowrap text-white" style={{ gap: U(6), fontSize: U(13) }}>
+                <Avatar index={p.avatar} />
+                <span>
+                  <span className="sr-only">#{p.rank} </span>
+                  {p.username}
+                </span>
+              </p>
+            </div>
+          ))}
+          </>
+        )}
       </div>
 
       {/* table: sideways scroll on phones; rows scroll vertically (10 visible) */}
       <div className="overflow-x-auto bg-[#181818] [scrollbar-width:thin]">
-        <div style={{ minWidth: 640 }}>
+        <div style={compact ? undefined : { minWidth: 640 }}>
           <div
             className="overflow-y-auto [scrollbar-color:rgba(255,255,255,0.25)_transparent] [scrollbar-width:thin]"
             style={{ maxHeight: `calc(${U(37)} + ${U(ROW_H * VISIBLE_ROWS)})` }}
@@ -187,7 +226,12 @@ export default function LeaderboardView() {
             {/* sticky header */}
             <div
               className="sticky top-0 z-10 grid items-center bg-[#111111] text-white/30"
-              style={{ gridTemplateColumns: COLS, height: U(37), fontSize: U(11), paddingInline: `${U(18)} ${U(19)}` }}
+              style={{
+                gridTemplateColumns: compact ? COLS_COMPACT : COLS,
+                height: U(37),
+                fontSize: U(11),
+                paddingInline: compact ? "12px 12px" : `${U(18)} ${U(19)}`,
+              }}
             >
               <span>Rank</span>
               <span>Player</span>
@@ -200,7 +244,7 @@ export default function LeaderboardView() {
 
             <ol>
               {rows.map((r) => (
-                <TableRow key={r.rank} r={r} />
+                <TableRow key={r.rank} r={r} compact={compact} />
               ))}
             </ol>
           </div>
@@ -208,11 +252,11 @@ export default function LeaderboardView() {
           {/* Your position: always visible, whatever the rank is */}
           {data.me && (
             <>
-              <p className="text-white/30" style={{ fontSize: U(12), padding: `${U(12)} ${U(18)} ${U(11)}` }}>
+              <p className="text-white/30" style={{ fontSize: U(12), padding: compact ? "12px 14px 11px" : `${U(12)} ${U(18)} ${U(11)}` }}>
                 Your position
               </p>
               <ol>
-                <TableRow r={data.me} you />
+                <TableRow r={data.me} you compact={compact} />
               </ol>
             </>
           )}

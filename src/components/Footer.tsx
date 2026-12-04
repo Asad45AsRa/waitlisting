@@ -5,10 +5,13 @@ import { RiTwitterXLine } from "react-icons/ri";
 import SocialButton from "./SocialButton";
 import { assets, site } from "@/config/site";
 
+/** Same side margin as the header: 48 Figma units on desktop, 7.5vw on mobile. */
+const vars = { ["--u" as string]: "calc(100vw / 1302)" } as React.CSSProperties;
+
 export default function Footer() {
   return (
-    <footer className="relative z-10 border-t border-[#1f1f1f] px-[5.5vw] pb-8 pt-14">
-      <div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-10 md:flex-row">
+    <footer style={vars} className="relative z-10 border-t border-[#1f1f1f] px-[7.5vw] pb-8 pt-14 md:px-[calc(var(--u)*48)]">
+      <div className="mx-auto flex max-w-[1200px] flex-col justify-between gap-10 md:max-w-none md:flex-row">
         <div>
           <Image src={assets.topLogo} alt={site.name} width={0} height={0} sizes="150px" className="h-auto w-[130px]" />
           <p className="mt-6 max-w-[260px] text-[13px] leading-snug text-[#666]">
@@ -22,9 +25,9 @@ export default function Footer() {
 
         <nav className="text-[14px]">
           <p className="mb-4 text-[11px] text-[#555]">Insights</p>
-          <ul className="space-y-3 text-muted/70">
-            <li><Link href="/leaderboard">Leaderboard</Link></li>
-            <li><Link href="/play">Play PerpRun</Link></li>
+          <ul className="space-y-3 text-muted/70 ">
+            <li className="hover:text-white"><Link href="/leaderboard">Leaderboard</Link></li>
+            <li className="hover:text-white"><Link href="/play">Play PerpRun</Link></li>
           </ul>
         </nav>
 
@@ -33,7 +36,7 @@ export default function Footer() {
           <img src={assets.hyperliquid} alt="Hyperliquid" className="h-4 w-auto md:h-[21px]" />
         </div>
       </div>
-      <p className="mx-auto mt-10 max-w-[1200px] border-t border-[#1f1f1f] pt-6 text-[11px] text-[#555]">
+      <p className="mx-auto mt-10 max-w-[1200px] border-t border-[#1f1f1f] pt-6 text-[11px] text-[#555] md:max-w-none">
         © {new Date().getFullYear()} Perpeye · Perpetual Trading
       </p>
     </footer>
