@@ -1,0 +1,40 @@
+import { assets } from "@/config/site";
+import GoldButton from "../GoldButton";
+import Announcement from "./Announcement";
+
+/**
+ * Path: src/components/sections/GamePromo.tsx
+ *
+ * MOBILE  : exactly the old layout (unchanged).
+ * DESKTOP : (md and up) Figma sizes, all in vw so it scales like the Figma frame (1231px wide):
+ *   - image   : 98.5vw wide, starts 0.97vw left of the screen edge
+ *   - gap     : 4.2vw between image and button
+ *   - button  : 11.94vw x 3.17vw
+ */
+export default function GamePromo() {
+  return (
+    <section id="game" className="relative z-10 px-[2vw] pb-20 pt-4 md:px-0 md:pt-0">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={assets.gamePreview}
+        alt="PerpRun game preview"
+        className="mx-auto block h-auto w-full max-w-[1200px] select-none md:mx-0 md:ml-[-0.97vw] md:w-[98.5vw] md:max-w-none"
+        draggable={false}
+      />
+
+      <div className="mt-10 flex justify-center md:mt-[4.2vw]">
+        <GoldButton
+          href="/play"
+          variant="white"
+          className="md:!h-[3.17vw] md:!w-[11.94vw] md:!px-0 md:!text-[1.19vw]"
+        >
+          Play PerpRun
+        </GoldButton>
+      </div>
+
+      <div className="mt-14 px-[3.5vw]">
+        <Announcement />
+      </div>
+    </section>
+  );
+}
