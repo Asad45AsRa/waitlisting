@@ -27,6 +27,7 @@ export const assets = {
   stepGift: "/images/steps/gift.png",
   gamePreview: "/images/game-preview.png",
   podium: "/images/podium.png",
+  leaderProf: "/images/leaderprof.png", // "Total Players" chip icon
   leaderboardGlow: "/images/glow-leaderboard.svg",
   chevron: "/images/icons/chevron-right.svg",
   hyperliquid: "/images/hyperliquid.png",

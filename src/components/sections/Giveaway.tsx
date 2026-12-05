@@ -36,7 +36,7 @@ export default function Giveaway() {
         </p>
         <h2
           className="text-center font-normal tracking-[-0.02em] text-white"
-          style={{ marginTop: G(8.5), fontSize: G(40.7), lineHeight: G(43) }}
+          style={{ marginTop: G(8.5), fontSize: G(38.7), lineHeight: G(43) }}
         >
           Reach The Top 100.
           <br />
@@ -80,13 +80,13 @@ export default function Giveaway() {
 
               <h3
                 className="absolute inset-x-0 text-center font-normal tracking-[-0.01em] text-white"
-                style={{ top: G(163), fontSize: G(22.5), lineHeight: G(28) }}
+                style={{ top: G(163), fontSize: G(21.5), lineHeight: G(28) }}
               >
                 {s.title}
               </h3>
               <p
                 className="absolute left-1/2 text-center text-[#8a8a8a]"
-                style={{ top: G(197), width: G(240), fontSize: G(12.5), lineHeight: G(18), transform: "translateX(-50%)" }}
+                style={{ top: G(197), width: G(240), fontSize: G(11.5), lineHeight: G(18), transform: "translateX(-50%)" }}
               >
                 {s.lines.map((l) => (
                   <span key={l} className="block whitespace-nowrap">
@@ -99,7 +99,7 @@ export default function Giveaway() {
               {i < steps.length - 1 && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={IMG("give0")}
+                  src="/images/give0.svg"
                   alt=""
                   draggable={false}
                   className="absolute z-10 select-none"

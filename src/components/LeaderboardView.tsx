@@ -25,7 +25,7 @@ function useIsCompact() {
 }
 
 type Row = { rank: number; username: string; avatar: number; level: number; attempts: number; points: number };
-type Data = { updatedAt: string; totalPlayers?: number; rows: Row[]; me: Row | null };
+type Data = { updatedAt: string; round?: number; day?: string; ended?: boolean; totalPlayers?: number; rows: Row[]; me: Row | null };
 
 const TOP = 100; // players listed
 const VISIBLE_ROWS = 10; // rows visible before scrolling
@@ -38,6 +38,16 @@ const YOU_BG = "linear-gradient(90deg, rgba(153,128,74,0.16), rgba(153,128,74,0.
 const U = (n: number) => `calc(var(--u) * ${n})`;
 const fmt = (n: number) => n.toLocaleString("en-US");
 const pad2 = (n: number) => String(n).padStart(2, "0");
+const ordinal = (n: number) => {
+  const v = n % 100;
+  return n + (["th", "st", "nd", "rd"][(v - 20) % 10] || ["th", "st", "nd", "rd"][v] || "th");
+};
+/** "2026-12-06" -> "Dec 6, 2026" (the day is already in USA reset time, so no time-zone shift here) */
+const fmtDay = (key?: string) => {
+  if (!key) return site.leaderboardPeriod;
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+};
 
 // rank | player | level | attempt | points   (Figma column positions)
 const COLS = "192fr 295fr 221fr 134fr 140fr";
@@ -142,7 +152,7 @@ export default function LeaderboardView() {
   const total = data.totalPlayers ?? data.rows.length;
 
   // podium name positions (Figma): 1st centre, 2nd left, 3rd right
-  const POS: Record<number, { x: number; y: number }> = { 1: { x: 0, y: 46 }, 2: { x: -180, y: 85 }, 3: { x: 181, y: 85 } };
+  const POS: Record<number, { x: number; y: number }> = { 1: { x: 0, y: 40 }, 2: { x: -180, y: 85 }, 3: { x: 181, y: 85 } };
 
   return (
     <section
@@ -167,22 +177,22 @@ export default function LeaderboardView() {
               </span>
             </h2>
             <p className="text-white/50" style={{ fontSize: U(12), marginTop: U(3) }}>
-              {site.leaderboardPeriod}
+              Daily round · {fmtDay(data.day)}
             </p>
             <span
               className="mt-[10px] inline-flex items-center border border-[#99804a]/30 bg-[#99804a]/20 text-white"
               style={{ height: U(23), gap: U(6), paddingInline: U(6), fontSize: U(11), marginTop: U(11) }}
             >
-              <span className="flex items-center justify-center rounded-full bg-[#99804a]/80" style={{ width: U(13), height: U(13) }}>
-                <svg viewBox="0 0 12 12" style={{ width: U(8), height: U(8) }} fill="#1a1408" aria-hidden>
-                  <circle cx="6" cy="4.2" r="2.1" />
-                  <path d="M1.8 10.4c.4-2 2.1-3.1 4.2-3.1s3.8 1.1 4.2 3.1z" />
-                </svg>
-              </span>
+              <img src={assets.leaderProf} alt="" draggable={false} className="block shrink-0 object-contain" style={{ width: U(18), height: U(18) }} />
               Total Players: {fmt(total)}
             </span>
           </div>
-          <LiveChip />
+          <div className="flex flex-col items-end" style={{ gap: U(7) }}>
+            <LiveChip />
+            <span className="text-white/50" style={{ fontSize: U(12) }}>
+              {data.ended ? "Giveaway ended" : `${ordinal(data.round ?? 1)} Round active`}
+            </span>
+          </div>
         </div>
 
         {compact ? (
@@ -228,7 +238,7 @@ export default function LeaderboardView() {
               style={{ top: U(POS[p.rank].y), marginLeft: U(POS[p.rank].x) }}
             >
               <p className="flex items-center whitespace-nowrap text-white" style={{ gap: U(6), fontSize: U(13) }}>
-                <Avatar index={p.avatar} />
+                <Avatar index={p.avatar} size={26} />
                 <span>
                   <span className="sr-only">#{p.rank} </span>
                   {p.username}

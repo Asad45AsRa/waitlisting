@@ -1,4 +1,6 @@
-import { getDb, PlayerDoc } from "./mongodb";
+import { getDb, PlayerDoc, WinnerDoc } from "./mongodb";
+import { dayKey } from "./schedule";
+import { TOTAL_ACCOUNTS } from "./giveaway";
 
 const LIMIT = 100; // how many players the board returns (everyone with a name, best score first)
 
@@ -44,4 +46,15 @@ export async function rankOf(p: Pick<PlayerDoc, "points" | "pointsUpdatedAt">): 
 export async function rebuildSnapshot() {
   const { rows } = await getLeaderboard();
   return { rows, updatedAt: new Date().toISOString() };
+}
+
+/**
+ * Which round is live right now + which USA-time day it is.
+ * Round 1 is active until the first daily announcement (12:00 AM USA time, or the admin's manual button),
+ * then round 2 starts, and so on. After all 100 accounts are reserved the giveaway has ended.
+ */
+export async function getCurrentRound(): Promise<{ round: number; day: string; ended: boolean }> {
+  const winners = (await getDb()).collection<WinnerDoc>("winners");
+  const [last, reserved] = await Promise.all([winners.find().sort({ round: -1 }).limit(1).next(), winners.countDocuments()]);
+  return { round: (last?.round ?? 0) + 1, day: dayKey(), ended: reserved >= TOTAL_ACCOUNTS };
 }
