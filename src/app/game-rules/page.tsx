@@ -104,7 +104,7 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
   },
 ];
 
-const BODY = "text-[15px] leading-[24px] text-[#9a9a9a] md:text-[length:calc(var(--u)*15)] md:leading-[calc(var(--u)*25)]";
+const BODY = "text-[14px] leading-[21px] text-[#8a8a8a] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*21)]"; // same as the home page tagline
 
 function renderBlock(b: Block, i: number) {
   switch (b.type) {
@@ -122,7 +122,7 @@ function renderBlock(b: Block, i: number) {
               <span className="mt-[1px] flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#8f7a45] text-[12px] font-medium text-black md:h-[calc(var(--u)*24)] md:w-[calc(var(--u)*24)] md:text-[length:calc(var(--u)*12)]">
                 {n + 1}
               </span>
-              <span className={BODY.replace("text-[#9a9a9a]", "text-[#d6d6d6]")}>{item}</span>
+              <span className={BODY.replace("text-[#8a8a8a]", "text-[#d6d6d6]")}>{item}</span>
             </li>
           ))}
         </ol>
@@ -131,7 +131,7 @@ function renderBlock(b: Block, i: number) {
       return (
         <p
           key={i}
-          className={`border-l-[3px] border-[#8f7a45] bg-gradient-to-r from-[#2b2516] via-[#1b1912] to-transparent px-4 py-3 md:px-[calc(var(--u)*18)] md:py-[calc(var(--u)*14)] ${BODY.replace("text-[#9a9a9a]", "text-[#b9b2a0]")}`}
+          className={`border-l-[3px] border-[#8f7a45] bg-gradient-to-r from-[#2b2516] via-[#1b1912] to-transparent px-4 py-3 md:px-[calc(var(--u)*18)] md:py-[calc(var(--u)*14)] ${BODY.replace("text-[#8a8a8a]", "text-[#b9b2a0]")}`}
         >
           {b.text}
         </p>
@@ -187,7 +187,7 @@ export default function GameRulesPage() {
         {/* title */}
         <div className="mt-6 text-center md:mt-[calc(var(--u)*-8)]">
           <p className="text-[13px] text-[#b89c5a]/70 md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*20)]">$1M Trading Account Giveaway</p>
-          <h1 className="mt-2 text-[2rem] font-normal leading-none tracking-[-0.02em] text-white md:mt-[calc(var(--u)*8)] md:text-[length:calc(var(--u)*40.7)] md:leading-[calc(var(--u)*46)]">
+          <h1 className="mt-2 text-[2rem] font-normal leading-none tracking-[-0.02em] text-white md:mt-[calc(var(--u)*8)] md:text-[length:calc(var(--u)*38.7)] md:leading-[calc(var(--u)*45)]">
             PerpRun Game Rules
           </h1>
           <p className={`mx-auto mt-5 max-w-[680px] md:mt-[calc(var(--u)*20)] md:max-w-none ${BODY}`}>{INTRO}</p>
@@ -200,7 +200,7 @@ export default function GameRulesPage() {
               key={s.title}
               className="border border-[#1f1f1f] bg-[#161616] px-5 py-6 md:px-[calc(var(--u)*32)] md:py-[calc(var(--u)*30)]"
             >
-              <h2 className="flex items-baseline gap-3 text-[1.25rem] font-normal tracking-[-0.01em] text-white md:gap-[calc(var(--u)*14)] md:text-[length:calc(var(--u)*22)] md:leading-[calc(var(--u)*28)]">
+              <h2 className="flex items-baseline gap-3 text-[1.25rem] font-normal tracking-[-0.01em] text-white md:gap-[calc(var(--u)*14)] md:text-[length:calc(var(--u)*21.5)] md:leading-[calc(var(--u)*28)]">
                 <span className="text-[#b89c5a]">{idx + 1}.</span>
                 {s.title}
               </h2>
