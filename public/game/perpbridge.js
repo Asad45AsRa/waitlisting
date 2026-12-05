@@ -16,7 +16,7 @@
 
   async function call(url, body) {
     var res = await fetch(url, body === undefined ? { credentials: "include" } : {
-      method: "POST", credentials: "include",
+      method: "POST", credentials: "include", keepalive: true, // keepalive: the save still arrives if the player jumps to the leaderboard right away
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
     var data = await res.json().catch(function () { return {}; });
@@ -32,11 +32,11 @@
       runP = call("/api/game/start", {}).then(function (d) { runId = d.runId; return d; });
       return runP;
     },
-    endRun: async function (gained, level) {
+    endRun: async function (gained, level, save) {
       if (runP) { try { await runP; } catch (e) { /* handled below */ } }
       if (!runId) throw new Error("startRun() was not called");
       var id = runId; runId = null;
-      return call("/api/game/submit", { runId: id, gained: Math.floor(gained), level: Math.floor(level) });
+      return call("/api/game/submit", { runId: id, gained: Math.floor(gained), level: Math.floor(level), save: save });
     },
   };
 })();

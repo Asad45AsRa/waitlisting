@@ -9,5 +9,5 @@ export async function GET() {
   await ensureDailyReset();
   const p = await getPlayer();
   if (!p) return bad("Not signed in.", 401);
-  return json({ points: p.points, level: p.level, attempts: p.attempts, username: p.username, avatar: p.avatar, xFollowed: p.xFollowed });
+  return json({ points: p.points, level: p.level, attempts: p.attempts, username: p.username, avatar: p.avatar, xFollowed: p.xFollowed, save: p.save ?? null });
 }

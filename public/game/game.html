@@ -675,9 +675,9 @@
     const shH = () => playerWidth() * (img.height / img.width || .56);
     const NOZ = [.03, .33]; // nozzle y offsets (fraction of ship height from centre)
     let attempt = 0, gated = true;
-    function hud() { $('u').textContent = coins * COIN; $('attempt').textContent = attempt || 1; $('lv').textContent = Math.max(1, level) }
+    function hud() { $('u').textContent = pointsOffset + coins * COIN; $('attempt').textContent = attempt || 1; $('lv').textContent = Math.max(1, level) }
     function reset(resumeLevel = 0) { nextCoinId = 0; claimedCoinIds.clear(); coins = 0; hold = 0; level = resumeLevel; banner = null; flagTime = 0; floorX = 0; t = 0; speed = flightSpeed(level); rocks = []; flags = []; gold = []; parts = []; texts = []; py = startY(); vy = 0; spawnD = 250; coinD = 460; resetRaid(); planVents(); seedScene(); hud() }
-    let checkpoint, resumeLevel = 0;
+    let checkpoint, resumeLevel = 0, restoredRun = false, pointsOffset = 0; // pointsOffset: leaderboard points earned before this page was opened
     let nextCoinId = 0;
     const claimedCoinIds = new Set();
     function addCoin(coin) { const id = nextCoinId++; if (!claimedCoinIds.has(id)) gold.push({ ...coin, id }); }
@@ -708,6 +708,26 @@
       }
       rocks.forEach(fitMobileRock); if (portraitFlight()) for (const ball of fireballs) ball.width = fireWidth();
       hold = 0; enemyBlast = null; banner = null; parts = []; texts = []; hud();
+    }
+    // The level-start checkpoint and the coins already collected are stored on the account at every game over,
+    // so coming back (from the leaderboard or anywhere) continues from that level start and collected coins never come back.
+    function packSave() {
+      try {
+        if (!checkpoint) return undefined;
+        const cp = { ...checkpoint, groups: checkpoint.groups.map((g, i) => i ? g : g.map(r => ({ ...r, im: undefined, imi: rimgs.indexOf(r.im) }))) };
+        return JSON.stringify({ v: 1, level: checkpoint.level, claimed: [...claimedCoinIds], cp });
+      } catch (e) { return undefined }
+    }
+    function applySave(raw, serverLevel) {
+      try {
+        const sv = JSON.parse(raw);
+        if (!sv || sv.v !== 1 || !sv.cp || Math.max(1, sv.level) !== serverLevel) return false; // a daily reset makes the old save invalid
+        const cp = sv.cp;
+        cp.groups[0] = cp.groups[0].map(r => { const o = { ...r }; o.im = o.refIndex !== undefined ? portraitRocks[o.refIndex] : rimgs[o.imi]; delete o.imi; return o });
+        if (cp.groups[0].some(r => !r.im)) return false;
+        checkpoint = cp; claimedCoinIds.clear(); (sv.claimed || []).forEach(id => claimedCoinIds.add(id));
+        restoreCheckpoint(); restoredRun = true; return true;
+      } catch (e) { return false }
     }
     let runBase = 0, runLive = false; // PerpBridge: points at the start of this attempt
     function start() { attempt++; $('ov').classList.remove('ready'); $('stats').hidden = true; $('lb').hidden = true; $('lbBtn').hidden = true; restoreCheckpoint(); runBase = coins; runLive = !!window.PerpBridge; if (runLive) PerpBridge.startRun().catch(function () { runLive = false }); state = 'ready'; $('ov').style.display = 'none'; sync() }
@@ -963,9 +983,8 @@
     }
 
     function flightSpeed(n) {
-      // Speed is the same up to level 2. From level 3 the game gets faster with every level.
-      const START_LEVEL = 3, STEP = .12, MAX = 1.8; // +12% per level (level 3 = x1.12, level 4 = x1.24 ...), never more than x1.8
-      const faster = n >= START_LEVEL ? Math.min(MAX, 1 + STEP * (n - START_LEVEL + 1)) : 1;
+      // Speed is the same up to level 2. It gets faster at level 3, faster again at level 5 and again at level 7, then stays the same.
+      const faster = n >= 7 ? 1.6 : n >= 5 ? 1.36 : n >= 3 ? 1.12 : 1;
       return 4.9 * faster * (portraitFlight() || mobileFlight() ? .92 : 1);
     }
     function planVents() {
@@ -1083,16 +1102,16 @@
 
     function boom(x, y) { for (let i = 0; i < 50; i++)parts.push({ x, y, vx: R(-9, 9), vy: R(-9, 9), life: R(25, 55), c: ['#ff9a3c', '#ffd35a', '#aaa', '#fff'][i % 4], s: R(2, 5) }) }
     function end(msg) {
-      state = 'over'; sync(); playCue('crash'); overAt = performance.now(); boom(px(), Math.min(py, H - 10)); best = Math.max(best, coins); hud();
+      state = 'over'; sync(); playCue('crash'); overAt = performance.now(); boom(px(), Math.min(py, H - 10)); best = Math.max(best, pointsOffset + coins * COIN); hud();
       $('ov').classList.remove('ready');
       $('ttl').textContent = 'Game Over';
       $('msg').innerHTML = msg;
       $('stats').hidden = false;
-      $('stPts').textContent = coins * COIN; $('stBest').textContent = best * COIN; $('stLvl').textContent = level || 1;
+      $('stPts').textContent = pointsOffset + coins * COIN; $('stBest').textContent = best; $('stLvl').textContent = level || 1;
       $('lb').innerHTML = ''; $('lb').hidden = false; $('lbBtn').hidden = false;
       $('go').textContent = 'Retry'; $('ov').style.display = 'flex';
       // Game over -> save this attempt's points to the leaderboard (server adds them to the player's total)
-      if (runLive) { runLive = false; PerpBridge.endRun(coins - runBase, Math.max(1, level)).then(function (r) { $('lb').innerHTML = 'Leaderboard total: <b>' + r.points + ' Points</b>' }).catch(function () { }) }
+      if (runLive) { runLive = false; const gotCoins = coins; PerpBridge.endRun(coins - runBase, Math.max(1, level), packSave()).then(function (r) { pointsOffset = r.points - gotCoins * COIN; hud(); $('lb').innerHTML = 'Leaderboard total: <b>' + r.points + ' Points</b>' }).catch(function () { }) }
     }
     function hit(r) { const hw = playerWidth() * .4, hh = shH() * .34, cx = Math.max(px() - hw, Math.min(r.x, px() + hw)), cy = Math.max(py - hh, Math.min(r.y, py + hh)); return ((cx - r.x) / (r.w * .4)) ** 2 + ((cy - r.y) / (r.h * .38)) ** 2 < 1 }
     function update(d) {
@@ -1201,7 +1220,7 @@
       ctx.fillText('Level ' + level, W / 2, H * .28); ctx.restore();
     }
     function loop(n) { const d = Math.min(2.5, (n - last) / 16.667); last = n; const previousLevel = level; update(d); if (level !== previousLevel) saveCheckpoint(); draw(); drawBanner(); requestAnimationFrame(loop) }
-    addEventListener('resize', () => { const oldW = W, oldH = H; resize(); if (!oldW || !oldH) return; py *= H / oldH; for (const item of [...rocks, ...gold, ...flags, ...vents, ...fireballs, ...bolts, ...playerBolts, ...(raider ? [raider] : [])]) { item.x *= W / oldW; if ('y' in item) item.y *= H / oldH; if ('by' in item) item.by *= H / oldH } rocks.forEach(fitMobileRock); if (portraitFlight()) for (const ball of fireballs) ball.width = fireWidth(); if (state === "menu") { reset(resumeLevel); saveCheckpoint() } });
+    addEventListener('resize', () => { const oldW = W, oldH = H; resize(); if (!oldW || !oldH) return; py *= H / oldH; for (const item of [...rocks, ...gold, ...flags, ...vents, ...fireballs, ...bolts, ...playerBolts, ...(raider ? [raider] : [])]) { item.x *= W / oldW; if ('y' in item) item.y *= H / oldH; if ('by' in item) item.by *= H / oldH } rocks.forEach(fitMobileRock); if (portraitFlight()) for (const ball of fireballs) ball.width = fireWidth(); if (state === "menu" && !restoredRun) { reset(resumeLevel); saveCheckpoint() } });
     const X_URL = 'https://x.com/Perpeye_xyz';
     $('lbBtn').onclick = () => { try { window.top.location.href = '/leaderboard' } catch (e) { location.href = '/leaderboard' } };
     function showStart() {
@@ -1225,7 +1244,9 @@
       if (window.PerpBridge) PerpBridge.load().then(d => {
         // Saved level (the level reached at the last game over): start from it, even after visiting the leaderboard.
         const saved = d ? Math.floor(Number(d.level)) : 0;
-        if (saved > 1) { resumeLevel = saved; reset(resumeLevel); saveCheckpoint() }
+        if (d && d.save && applySave(d.save, saved)) resumeLevel = level;
+        else if (saved > 1) { resumeLevel = saved; reset(resumeLevel); saveCheckpoint() }
+        pointsOffset = (d ? Math.floor(Number(d.points)) || 0 : 0) - coins * COIN; hud();
         return d && d.xFollowed === false ? showFollow() : showStart();
       }).catch(showStart);
       else showStart();

@@ -54,6 +54,7 @@ export type PlayerDoc = {
   points: number; // cumulative, never resets: game resumes from here
   level: number;
   attempts: number;
+  save?: string; // game checkpoint + collected coins (JSON), written at every game over
   pointsUpdatedAt: Date;
   createdAt: Date;
   lastSeenAt: Date;

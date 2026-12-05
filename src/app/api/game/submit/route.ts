@@ -13,6 +13,7 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const gained = Number(body?.gained);
   const level = Number(body?.level);
+  const save = typeof body?.save === "string" && body.save.length <= 60000 ? body.save : undefined;
   if (!ObjectId.isValid(body?.runId) || !Number.isInteger(gained) || gained < 0 || !Number.isInteger(level) || level < 1)
     return bad("Invalid payload.");
 
@@ -41,6 +42,7 @@ export async function POST(req: Request) {
       $set: {
         points: { $add: ["$points", gained] },
         level: { $max: ["$level", level] },
+        ...(save ? { save: { $literal: save } } : {}),
         pointsUpdatedAt: gained > 0 ? "$$NOW" : "$pointsUpdatedAt",
       },
     },
