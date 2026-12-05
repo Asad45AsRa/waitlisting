@@ -12,8 +12,8 @@ const IMG = (name: string) => `/images/${name}.${EXT}`;
 const steps = [
   { img: IMG("giv1"), size: 119, title: "Join the Waitlist", lines: ["Enter your email to sign up."] },
   { img: IMG("giv2"), size: 93, title: "Follow Us on X", lines: [`Follow ${site.xHandle} on X.`] },
-  { img: IMG("giv3"), size: 135, title: "Reach the Top 100", lines: ["Play the game and earn a spot in", "the leaderboard's top 100."] },
-  { img: IMG("giv4"), size: 118, title: "Claim Your $10K Account", lines: ["Each winner gets a $10K Perpeye", "trading account after launch."] },
+  { img: IMG("giv3"), size: 135, title: "Finish in the Daily Top 3", lines: ["Play the game and rank in the daily top 3", "to secure a $10K Perpeye account."] },
+  { img: IMG("giv4"), size: 118, title: "Claim Your $10K Account", lines: ["Finish among the day’s top 3 eligible players", "to claim your trading account after launch."] },
 ];
 
 /* Desktop (lg+): Figma values. 1 unit = 1px at 1302px wide, scaled with the screen width (max 1.25x). */
@@ -32,15 +32,15 @@ export default function Giveaway() {
       {/* ================= DESKTOP (Figma) ================= */}
       <div className="max-lg:hidden" style={{ ...vars, paddingTop: G(83), paddingBottom: G(80) }}>
         <p className="text-center text-[#b89c5a]/70" style={{ fontSize: G(14), lineHeight: G(20) }}>
-          $1M Account Giveaway
+          $1M Trading Account Giveaway
         </p>
         <h2
           className="text-center font-normal tracking-[-0.02em] text-white"
           style={{ marginTop: G(8.5), fontSize: G(38.7), lineHeight: G(43) }}
         >
-          Reach The Top 100.
+          Finish In The Daily Top 3.
           <br />
-          Win A $10K Perpeye Account.
+          Secure A $10K Perpeye Account.
         </h2>
 
         <ol className="mx-auto flex" style={{ marginTop: G(38.5), width: G(1161), gap: G(15) }}>
@@ -86,7 +86,7 @@ export default function Giveaway() {
               </h3>
               <p
                 className="absolute left-1/2 text-center text-[#8a8a8a]"
-                style={{ top: G(197), width: G(240), fontSize: G(11.5), lineHeight: G(18), transform: "translateX(-50%)" }}
+                style={{ top: G(197), width: G(270), fontSize: G(11.5), lineHeight: G(18), transform: "translateX(-50%)" }}
               >
                 {s.lines.map((l) => (
                   <span key={l} className="block whitespace-nowrap">
@@ -113,11 +113,11 @@ export default function Giveaway() {
 
       {/* ================= MOBILE / TABLET ================= */}
       <div className="px-5 py-16 text-center lg:hidden">
-        <p className="text-[14px] text-[#b89c5a]">$1M Account Giveaway</p>
+        <p className="text-[14px] text-[#b89c5a]">$1M Trading Account Giveaway</p>
         <h2 className="mt-3 text-[clamp(1.75rem,7.4vw,2.75rem)] font-normal leading-[1.08] tracking-[-0.02em]">
-          Reach The Top 100.
+          Finish In The Daily Top 3.
           <br />
-          Win A $10K Perpeye Account.
+          Secure A $10K Perpeye Account.
         </h2>
 
         <ol className="mx-auto mt-10 grid max-w-[640px] gap-4 sm:grid-cols-2">

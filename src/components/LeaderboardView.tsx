@@ -25,7 +25,7 @@ function useIsCompact() {
 }
 
 type Row = { rank: number; username: string; avatar: number; level: number; attempts: number; points: number };
-type Data = { updatedAt: string; round?: number; day?: string; ended?: boolean; totalPlayers?: number; rows: Row[]; me: Row | null };
+type Data = { updatedAt: string; round?: number; day?: string; ended?: boolean; serverNow?: number; nextResetAt?: string; totalPlayers?: number; rows: Row[]; me: Row | null };
 
 const TOP = 100; // players listed
 const VISIBLE_ROWS = 10; // rows visible before scrolling
@@ -75,6 +75,32 @@ function LiveChip() {
     >
       <span aria-hidden className="rounded-full bg-[#47a847]" style={{ width: U(4), height: U(4) }} />
       Live
+    </span>
+  );
+}
+
+/** Ticks every second until the daily round ends (uses the server clock, so a wrong phone clock can't skew it). */
+function SessionCountdown({ endAt, serverNow, onEnd }: { endAt: string; serverNow?: number; onEnd: () => void }) {
+  const [skew] = useState(() => (serverNow ? serverNow - Date.now() : 0));
+  const end = new Date(endAt).getTime();
+  const left = () => Math.max(0, end - (Date.now() + skew));
+  const [ms, setMs] = useState(left);
+  useEffect(() => {
+    const t = setInterval(() => {
+      const v = left();
+      setMs(v);
+      if (v <= 0) {
+        clearInterval(t);
+        onEnd();
+      }
+    }, 1000);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [end]);
+  const sec = Math.floor(ms / 1000);
+  return (
+    <span className="tabular-nums text-white/50" style={{ fontSize: U(12) }}>
+      Session ends in {pad2(Math.floor(sec / 3600))}:{pad2(Math.floor((sec % 3600) / 60))}:{pad2(sec % 60)}
     </span>
   );
 }
@@ -137,11 +163,15 @@ export default function LeaderboardView() {
   const [error, setError] = useState(false);
   const compact = useIsCompact();
 
-  useEffect(() => {
+  const load = () =>
     fetch("/api/leaderboard", { credentials: "include", cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setData)
       .catch(() => setError(true));
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (error) return <p className="py-10 text-center text-[#777]">Could not load the leaderboard. Refresh to try again.</p>;
@@ -180,7 +210,7 @@ export default function LeaderboardView() {
               Daily round · {fmtDay(data.day)}
             </p>
             <span
-              className="mt-[10px] inline-flex items-center border border-[#99804a]/30 bg-[#99804a]/20 text-white"
+              className="mt-[10px] inline-flex items-center border-l-2 border-[#99804a]/30 bg-[#99804a]/20 text-white"
               style={{ height: U(23), gap: U(6), paddingInline: U(6), fontSize: U(11), marginTop: U(11) }}
             >
               <img src={assets.leaderProf} alt="" draggable={false} className="block shrink-0 object-contain" style={{ width: U(18), height: U(18) }} />
@@ -192,6 +222,9 @@ export default function LeaderboardView() {
             <span className="text-white/50" style={{ fontSize: U(12) }}>
               {data.ended ? "Giveaway ended" : `${ordinal(data.round ?? 1)} Round active`}
             </span>
+            {!data.ended && data.nextResetAt && (
+              <SessionCountdown key={data.nextResetAt} endAt={data.nextResetAt} serverNow={data.serverNow} onEnd={load} />
+            )}
           </div>
         </div>
 

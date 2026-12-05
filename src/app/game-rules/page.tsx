@@ -102,6 +102,10 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
       },
     ],
   },
+  {
+    title: "How Long Will the Giveaway Run?",
+    blocks: [{ type: "p", text: "The $1M Trading Account Giveaway will run for 34 days." }],
+  },
 ];
 
 const BODY = "text-[14px] leading-[21px] text-[#8a8a8a] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*21)]"; // same as the home page tagline
