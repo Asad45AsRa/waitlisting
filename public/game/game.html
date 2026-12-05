@@ -730,7 +730,7 @@
       } catch (e) { return false }
     }
     let runBase = 0, runLive = false; // PerpBridge: points at the start of this attempt
-    function start() { attempt++; $('ov').classList.remove('ready'); $('stats').hidden = true; $('lb').hidden = true; $('lbBtn').hidden = true; restoreCheckpoint(); runBase = coins; runLive = !!window.PerpBridge; if (runLive) PerpBridge.startRun().catch(function () { runLive = false }); state = 'ready'; $('ov').style.display = 'none'; sync() }
+    function start() { attempt++; $('ov').classList.remove('ready'); $('stats').hidden = true; $('lb').hidden = true; $('lbBtn').hidden = true; restoreCheckpoint(); runBase = coins; runLive = !!window.PerpBridge; if (runLive) PerpBridge.startRun().then(function (d) { if (d && d.attempt > 0) { attempt = d.attempt; hud() } }).catch(function () { runLive = false }); state = 'ready'; $('ov').style.display = 'none'; sync() }
     $('go').onclick = () => { if (gated) return; state === 'paused' ? resume() : start() };
     const pb = $('pb');
     const soundtrack = $('soundtrack'), musicButton = $('musicToggle');
@@ -1246,7 +1246,8 @@
         const saved = d ? Math.floor(Number(d.level)) : 0;
         if (d && d.save && applySave(d.save, saved)) resumeLevel = level;
         else if (saved > 1) { resumeLevel = saved; reset(resumeLevel); saveCheckpoint() }
-        pointsOffset = (d ? Math.floor(Number(d.points)) || 0 : 0) - coins * COIN; hud();
+        pointsOffset = (d ? Math.floor(Number(d.points)) || 0 : 0) - coins * COIN;
+        attempt = d ? Math.floor(Number(d.attempts)) || 0 : 0; hud();
         return d && d.xFollowed === false ? showFollow() : showStart();
       }).catch(showStart);
       else showStart();
