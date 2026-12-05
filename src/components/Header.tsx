@@ -14,7 +14,7 @@ export default function Header() {
   return (
     <header
       style={heroVars}
-      className="relative z-10 flex items-center justify-between px-[7.5vw] pt-6 md:items-start md:px-[calc(var(--u)*72)] md:pb-[calc(var(--u)*24)] md:pt-[calc(var(--u)*24)]"
+      className="relative z-10 flex items-center justify-between gap-2 px-5 pt-5 md:items-start md:px-[calc(var(--u)*72)] md:pb-[calc(var(--u)*24)] md:pt-[calc(var(--u)*24)]"
     >
       <Link href="/">
         <Image
@@ -24,7 +24,7 @@ export default function Header() {
           height={0}
           sizes="150px"
           priority
-          className="h-auto w-[100px] md:w-[calc(var(--u)*103)]"
+          className="h-auto w-[92px] md:w-[calc(var(--u)*103)]"
         />
       </Link>
 

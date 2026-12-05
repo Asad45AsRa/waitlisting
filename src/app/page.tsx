@@ -15,13 +15,14 @@ const heroVars = { ["--u" as string]: "calc(100vw / 1302)" } as React.CSSPropert
 
 /**
  * Down arrow (public/images/downnarraow.png, 620x620: the real circle is in the middle ~35.5% + glow).
+ * DESKTOP ONLY: the wrapper is `hidden md:block`, so on mobile it is never rendered/visible.
  * - The arrow is `fixed`: it stays on the same spot of the screen and never moves when the page scrolls
  *   (desktop Figma: centre x=1210, y=573 of the 1302x708 frame; `top` is min(Figma y, window height - box)
  *   so it stays on screen even in a short window).
  * - It sits inside a wrapper with `clip-path: inset(0)` that covers only the hero section, so it is visible
  *   only while the hero is on screen. Once the hero has scrolled away, no other section ever shows it.
  * - Click => smooth jump to the next section, #giveaway (see scroll-behavior in globals.css).
- * Place it INSIDE the hero (the hero must be `relative`).
+ * Place it INSIDE the desktop hero (the hero must be `relative`).
  */
 function HeroArrow({ targetId }: { targetId: string }) {
   return (
@@ -29,8 +30,8 @@ function HeroArrow({ targetId }: { targetId: string }) {
       <div
         className={
           "pointer-events-none fixed [--u:calc(100vw/1302)] " +
-          "bottom-0 right-[-8px] h-[112px] w-[112px] " +
-          "md:bottom-auto md:right-[calc(var(--u)*17)] md:top-[min(calc(var(--u)*498),calc(100svh-var(--u)*160))] md:h-[calc(var(--u)*150)] md:w-[calc(var(--u)*150)]"
+          "md:right-[calc(var(--u)*17)] md:top-[min(calc(var(--u)*498),calc(100svh-var(--u)*160))] " +
+          "md:h-[calc(var(--u)*150)] md:w-[calc(var(--u)*150)]"
         }
       >
         <Image src={assets.downArrow} alt="" fill sizes="150px" unoptimized className="object-contain" />
@@ -65,27 +66,30 @@ export default function Page() {
         />
       </div>
 
-      {/* ============ MOBILE hero (unchanged) ============ */}
+      {/* ============ MOBILE hero (no arrow here) ============ */}
       <div className="relative md:hidden">
         <Header />
-        <section className="relative z-10 flex min-h-[calc(100vh-80px)] flex-col items-center justify-center px-6 pb-16 pt-6 text-center">
+        <section className="relative z-10 flex min-h-[calc(100svh-88px)] flex-col items-center justify-center px-5 pb-12 pt-2 text-center">
           <Image
             src={assets.logo}
             alt={`${site.name} logo`}
             width={0}
             height={0}
-            sizes="260px"
+            sizes="320px"
             priority
             unoptimized
-            className="h-auto w-[260px]"
+            className="h-auto w-[min(78vw,320px)]"
           />
-          <h1 className="mt-6 text-[9vw] font-normal leading-none tracking-[-0.02em] text-white">{site.headline}</h1>
-          <p className="mt-4 max-w-[520px] text-[20px] text-[clamp(0.8rem,1.1vw,1.125rem)] leading-snug text-[#777]">{site.tagline}</p>
-          <div className="mt-8 flex w-full justify-center">
+          <h1 className="mt-4 max-w-[340px] text-[clamp(2rem,9vw,2.6rem)] font-normal leading-[1.1] tracking-[-0.02em] text-white">
+            {site.headline}
+          </h1>
+          <p className="mt-4 max-w-[340px] text-[clamp(0.8rem,3.6vw,0.95rem)] leading-relaxed text-[#8a8a8a]">
+            {site.tagline}
+          </p>
+          <div className="mt-8 w-full max-w-[420px]">
             <WaitlistForm />
           </div>
         </section>
-        <HeroArrow targetId="giveaway" />
       </div>
 
       {/* ============ DESKTOP hero: exactly one screen, Figma positions ============ */}
@@ -127,7 +131,6 @@ export default function Page() {
       <Giveaway />
       <GamePromo />
       <Footer />
-
     </main>
   );
 }
