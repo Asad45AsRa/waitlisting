@@ -149,15 +149,15 @@ export default function LeaderboardView() {
       className="relative flex flex-col overflow-hidden border-[0.7px] border-white/[0.13] bg-[#131313]"
       style={compact ? ({ ["--u" as string]: "1px" } as React.CSSProperties) : undefined}
     >
-      {/* top glow */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: U(-70), height: U(190), width: U(900) }}>
-        <div className="absolute inset-[-121.45%_-40.02%]">
-          <img src={assets.leaderboardGlow} alt="" className="block h-full w-full max-w-none" />
-        </div>
-      </div>
-
       {/* header + podium (Figma: 237 tall) */}
-      <div className="relative shrink-0" style={compact ? undefined : { height: U(237) }}>
+      <div className="relative shrink-0 overflow-hidden" style={compact ? undefined : { height: U(237) }}>
+        {/* top glow: clipped to this hero box so it never reaches the table / "Your position" area below */}
+        <div aria-hidden className="pointer-events-none absolute left-1/2 -translate-x-1/2" style={{ top: U(-70), height: U(190), width: U(900) }}>
+          <div className="absolute inset-[-121.45%_-40.02%]">
+            <img src={assets.leaderboardGlow} alt="" className="block h-full w-full max-w-none" />
+          </div>
+        </div>
+
         <div className="flex items-start justify-between" style={{ padding: compact ? "16px 14px 0" : `${U(17)} ${U(18)} 0` }}>
           <div>
             <h2 className="flex items-baseline font-normal text-white" style={{ fontSize: U(14), gap: U(5) }}>
@@ -241,7 +241,7 @@ export default function LeaderboardView() {
       </div>
 
       {/* table: sideways scroll on phones; rows scroll vertically (10 visible) */}
-      <div className="overflow-x-auto bg-[#181818] [scrollbar-width:thin]">
+      <div className="relative z-10 overflow-x-auto bg-[#181818] [scrollbar-width:thin]">
         <div style={compact ? undefined : { minWidth: 640 }}>
           <div
             className="overflow-y-auto [scrollbar-color:rgba(255,255,255,0.25)_transparent] [scrollbar-width:thin]"

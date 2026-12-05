@@ -41,10 +41,10 @@ export default function LeaderboardPage() {
             <Link
               href="/"
               aria-label="Back"
-              className="flex items-center justify-center self-start bg-[#1f1f1f] text-white md:absolute md:left-0 md:top-0"
-              style={{ width: 37, height: 37 }}
+              className="flex items-center justify-center self-start border border-white/10 bg-[#1f1f1f] text-white md:absolute md:left-0 md:top-0"
+              style={{ width: 42, height: 42 }}
             >
-              <FiArrowLeft size={18} />
+              <FiArrowLeft size={26} strokeWidth={1.5} />
             </Link>
 
             <div className="pointer-events-none px-2 md:absolute md:inset-x-0 md:top-[calc(var(--u)*-7)] md:text-center">

@@ -28,6 +28,7 @@ export default function Footer() {
           <ul className="space-y-3 text-muted/70 ">
             <li className="hover:text-white"><Link href="/leaderboard">Leaderboard</Link></li>
             <li className="hover:text-white"><Link href="/play">Play PerpRun</Link></li>
+            <li className="hover:text-white"><Link href="/game-rules">Game Rules</Link></li>
           </ul>
         </nav>
 

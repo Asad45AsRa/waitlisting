@@ -11,9 +11,38 @@ import { assets, site } from "@/config/site";
  * --u is defined right here on the desktop hero, so no other file is needed.
  */
 const U = (n: number) => `calc(var(--u) * ${n})`;
-/** Size of the down-arrow image box (Figma units). Circle is ~1/3 of it; make bigger/smaller to match Figma. */
-const ARROW_BOX = 150;
 const heroVars = { ["--u" as string]: "calc(100vw / 1302)" } as React.CSSProperties;
+
+/**
+ * Down arrow (public/images/downnarraow.png, 620x620: the real circle is in the middle ~35.5% + glow).
+ * - The arrow is `fixed`: it stays on the same spot of the screen and never moves when the page scrolls
+ *   (desktop Figma: centre x=1210, y=573 of the 1302x708 frame; `top` is min(Figma y, window height - box)
+ *   so it stays on screen even in a short window).
+ * - It sits inside a wrapper with `clip-path: inset(0)` that covers only the hero section, so it is visible
+ *   only while the hero is on screen. Once the hero has scrolled away, no other section ever shows it.
+ * - Click => smooth jump to the next section, #giveaway (see scroll-behavior in globals.css).
+ * Place it INSIDE the hero (the hero must be `relative`).
+ */
+function HeroArrow({ targetId }: { targetId: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20 [clip-path:inset(0)]">
+      <div
+        className={
+          "pointer-events-none fixed [--u:calc(100vw/1302)] " +
+          "bottom-0 right-[-8px] h-[112px] w-[112px] " +
+          "md:bottom-auto md:right-[calc(var(--u)*17)] md:top-[min(calc(var(--u)*498),calc(100svh-var(--u)*160))] md:h-[calc(var(--u)*150)] md:w-[calc(var(--u)*150)]"
+        }
+      >
+        <Image src={assets.downArrow} alt="" fill sizes="150px" unoptimized className="object-contain" />
+        <a
+          href={`#${targetId}`}
+          aria-label="Scroll down to the giveaway"
+          className="pointer-events-auto absolute left-1/2 top-1/2 h-[35.5%] w-[35.5%] -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d8c48a]"
+        />
+      </div>
+    </div>
+  );
+}
 
 const TAGLINE = [
   "Join the waitlist for early access to Perpeye, get launch updates,",
@@ -56,10 +85,7 @@ export default function Page() {
             <WaitlistForm />
           </div>
         </section>
-        {/* static down-arrow image: part of the hero, no click action, does not follow the scroll */}
-        <div aria-hidden className="pointer-events-none absolute bottom-0 right-[-8px] z-20 h-[112px] w-[112px]">
-          <Image src={assets.downArrow} alt="" fill sizes="112px" unoptimized className="object-contain" />
-        </div>
+        <HeroArrow targetId="giveaway" />
       </div>
 
       {/* ============ DESKTOP hero: exactly one screen, Figma positions ============ */}
@@ -95,19 +121,13 @@ export default function Page() {
           </div>
         </div>
 
-        {/* down arrow image (public/images/downarraow): static, no link, no scroll. Centre x=1210, y=573. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute z-20"
-          style={{ right: U(1302 - 1210 - ARROW_BOX / 2), top: U(573 - ARROW_BOX / 2), width: U(ARROW_BOX), height: U(ARROW_BOX) }}
-        >
-          <Image src={assets.downArrow} alt="" fill sizes="150px" unoptimized className="object-contain" />
-        </div>
+        <HeroArrow targetId="giveaway" />
       </section>
 
       <Giveaway />
       <GamePromo />
       <Footer />
+
     </main>
   );
 }
