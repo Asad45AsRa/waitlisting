@@ -36,6 +36,22 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     ],
   },
   {
+    title: "PerpRun Game Rules",
+    blocks: [
+      {
+        type: "steps",
+        items: [
+          "Keep your spaceship in the air. On mobile, tap to climb. On desktop, hold the Spacebar to climb and release it to descend. Keep your ship above the floor.",
+          "Dodge fireballs and destroy enemies. Avoid incoming fireballs. When an enemy ship appears, your spaceship fires automatically. Line up your shots to destroy it.",
+          "Collect Perpeye coins. Each coin you collect adds to your score.",
+          "Watch for level flags. When you complete a level, a flag appears and a notification confirms your progress.",
+          "Retry after game over. Select Retry to continue from where your run ended.",
+          "Pick up where you left off. If you close the game, sign back in with the same email address to resume your saved progress.",
+        ],
+      },
+    ],
+  },
+  {
     title: "How the daily top 3 are decided",
     blocks: [
       {
