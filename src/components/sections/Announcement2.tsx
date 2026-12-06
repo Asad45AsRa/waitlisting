@@ -25,10 +25,9 @@ export default function Announcement2() {
           Giveaway Announcement
         </p>
         <p className="text-[#8a8a8a]" style={{ marginTop: U(4), fontSize: U(11), lineHeight: U(16) }}>
-          Play PerpRun and climb the leaderboard. It shows the top 100 players each day. Every 24 hours, we&apos;ll
-          announce the day&apos;s top 3 eligible players on Discord. Each will receive a $10K Perpeye trading account
-          after launch,
-          <br className="max-md:hidden" /> while accounts remain available.
+          Play PerpRun and climb the daily top 100 leaderboard. Each round runs from 6:00 AM UTC to 6:00 AM UTC the
+          following day (24 hours). The daily top 3 winners will be announced on Discord and X after each round. Each
+          winner will receive a $10K Perpeye trading account after launch, while accounts remain available.
         </p>
       </div>
     </div>

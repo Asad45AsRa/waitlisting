@@ -50,7 +50,7 @@ export default function LeaderboardPage() {
             <div className="pointer-events-none px-2 md:absolute md:inset-x-0 md:top-[calc(var(--u)*-7)] md:text-center">
               <h1 className="font-normal tracking-[-0.02em] text-white text-[2rem] leading-none md:text-[length:calc(var(--u)*40.7)] md:leading-[calc(var(--u)*46)]">Top Players</h1>
               <p className="mt-3 text-[13px] text-[#8a8a8a] md:mt-[calc(var(--u)*7)] md:text-[length:calc(var(--u)*14)] md:leading-[calc(var(--u)*20)]">
-                The leaderboard shows the top 100 players. We announce the daily top 3 on Discord every 24 hours
+                The leaderboard shows the top 100 players. We announce the daily top 3 on Discord every 24 hours. All timings follow UTC.
               </p>
             </div>
 

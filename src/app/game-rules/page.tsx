@@ -52,6 +52,15 @@ const SECTIONS: { title: string; blocks: Block[] }[] = [
     ],
   },
   {
+    title: "Daily Round Schedule",
+    blocks: [
+      {
+        type: "p",
+        text: "Each 24-hour round runs from 6:00 AM UTC to 6:00 AM UTC the following day.",
+      },
+    ],
+  },
+  {
     title: "How the daily top 3 are decided",
     blocks: [
       {
