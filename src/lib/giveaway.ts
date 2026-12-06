@@ -90,9 +90,16 @@ export async function announceRound(opts: { forDay?: string } = {}) {
     throw e;
   }
 
+  const winnerIds = top.map((p) => p._id);
+  // Sirf top 3 winners: points, level, attempts 0 aur game ka save (checkpoint + coins) delete => game 0 se start hoga.
   await players.updateMany(
-    { _id: { $in: top.map((p) => p._id) } },
-    { $set: { points: 0, level: 0, pointsUpdatedAt: now } }
+    { _id: { $in: winnerIds } },
+    { $set: { points: 0, level: 0, attempts: 0, pointsUpdatedAt: now }, $unset: { save: "" } }
+  );
+  // Winner ki koi adhoori run reset ke baad submit ho kar purane points wapas na jod de.
+  await db.collection("runs").updateMany(
+    { playerId: { $in: winnerIds }, status: "started" },
+    { $set: { status: "submitted", submittedAt: now, gained: 0 } }
   );
   return { round, winners: docs.map((d) => toWinner(d as WinnerDoc)), remaining: remaining - docs.length };
 }
