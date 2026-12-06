@@ -67,9 +67,9 @@ export default function Page() {
       </div>
 
       {/* ============ MOBILE hero (no arrow here) ============ */}
-      <div className="relative md:hidden">
+      <div className="relative w-full md:hidden">
         <Header />
-        <section className="relative z-10 flex min-h-[calc(100svh-88px)] flex-col items-center justify-center px-5 pb-12 pt-2 text-center">
+        <section className="relative z-10 mx-auto flex min-h-[calc(100svh-88px)] w-full flex-col items-center justify-center px-5 pb-12 pt-2 text-center">
           <Image
             src={assets.logo}
             alt={`${site.name} logo`}
@@ -78,15 +78,15 @@ export default function Page() {
             sizes="320px"
             priority
             unoptimized
-            className="h-auto w-[min(78vw,320px)]"
+           className="mx-auto h-auto w-[min(78vw,320px)] -translate-x-[7%]"
           />
-          <h1 className="mt-4 max-w-[340px] text-[clamp(2rem,9vw,2.6rem)] font-normal leading-[1.1] tracking-[-0.02em] text-white">
+          <h1 className="mx-auto mt-4 max-w-[340px] text-center text-[clamp(2rem,9vw,2.6rem)] font-normal leading-[1.1] tracking-[-0.02em] text-white">
             {site.headline}
           </h1>
-          <p className="mt-4 max-w-[340px] text-[clamp(0.8rem,3.6vw,0.95rem)] leading-relaxed text-[#8a8a8a]">
+          <p className="mx-auto mt-4 max-w-[340px] text-center text-[clamp(0.8rem,3.6vw,0.95rem)] leading-relaxed text-[#8a8a8a]">
             {site.tagline}
           </p>
-          <div className="mt-8 w-full max-w-[420px]">
+          <div className="mx-auto mt-8 w-full max-w-[420px]">
             <WaitlistForm />
           </div>
         </section>
